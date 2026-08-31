@@ -1,0 +1,32 @@
+services:
+  selenoid:
+    image: aerokube/selenoid:latest
+    command:
+      - "-conf"
+      - "/etc/selenoid/browsers.json"
+      - "-container-network"
+      - "sprint9"
+    ports:
+      - "4444:4444"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "./selenoid/browsers.json:/etc/selenoid/browsers.json:ro"
+    networks:
+      - sprint9
+
+  tests:
+    build: .
+    depends_on:
+      - selenoid
+    environment:
+      BASE_URL: ${BASE_URL}
+      SELENOID_URL: "http://selenoid:4444/wd/hub"
+    volumes:
+      - "./allure-results:/app/allure-results"
+    command: ["pytest", "--alluredir=/app/allure-results"]
+    networks:
+      - sprint9
+
+networks:
+  sprint9:
+    name: sprint9
